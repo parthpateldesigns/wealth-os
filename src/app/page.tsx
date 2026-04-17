@@ -7,7 +7,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { usePortfolio } from '@/lib/store';
 import { formatINR, formatPercent, pnlColor } from '@/lib/formatters';
 import {
@@ -184,6 +184,16 @@ function SimpleAssetTable({
 export default function HomePage() {
   const { assets, sips, deleteAsset, isLoading } = usePortfolio();
   const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  // Close modal on Escape key
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAddForm(false);
+    };
+    if (showAddForm) document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [showAddForm]);
 
   // ── Derived data ──
   const totalInvested = assets.reduce((s, a) => s + a.investedAmount, 0);
@@ -338,7 +348,7 @@ export default function HomePage() {
             ));
           })()}
 
-          <AssetForm />
+
         </div>
       )}
 
@@ -457,7 +467,7 @@ export default function HomePage() {
             );
           })}
 
-          <AssetForm />
+
         </div>
       )}
 
@@ -474,7 +484,7 @@ export default function HomePage() {
             </span>
           </div>
           <SimpleAssetTable assets={usStockAssets} deleteAsset={deleteAsset} />
-          <AssetForm />
+
         </div>
       )}
 
@@ -519,7 +529,7 @@ export default function HomePage() {
             );
           })()}
 
-          <AssetForm />
+
         </div>
       )}
 
@@ -536,7 +546,7 @@ export default function HomePage() {
             </span>
           </div>
           <SimpleAssetTable assets={cryptoAssets} deleteAsset={deleteAsset} />
-          <AssetForm />
+
         </div>
       )}
 
@@ -545,6 +555,42 @@ export default function HomePage() {
         <div className="space-y-6 animate-fade-in-up">
           <SIPTable />
           <SIPForm />
+        </div>
+      )}
+
+      {/* ── Floating Action Button ── */}
+      <button
+        id="fab-add-investment"
+        onClick={() => setShowAddForm(true)}
+        className="fab-button"
+        title="Add Investment"
+        aria-label="Add Investment"
+      >
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+
+      {/* ── Add Investment Modal Overlay ── */}
+      {showAddForm && (
+        <div className="modal-overlay" onClick={() => setShowAddForm(false)}>
+          <div
+            className="modal-content animate-fade-in-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h2 className="text-lg font-bold">Add Investment</h2>
+              <button
+                onClick={() => setShowAddForm(false)}
+                className="modal-close-btn"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <AssetForm />
+          </div>
         </div>
       )}
     </div>
